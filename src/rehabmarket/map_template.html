@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the clinics light up</title>
+<meta name="description" content="4,159 clinics and hospitals in India that could use a physiotherapy monitor. Choose who matters, watch cities re-rank and drive a sales route.">
+<style>
+:root{--night:#0c1228;--panel:#141c38;--line:#2a3459;--ink:#f0f1fb;--soft:#aab2d3;--lamp:#ffc24b;--road:#74e0d0;
+  --head:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI Variable Text","Segoe UI","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:15px/1.5 var(--body);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 408px;overflow:hidden}
+h1,h2{font-family:var(--head);text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(28px,3.4vw,46px);line-height:1.04;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.2}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--road);outline-offset:2px}
+#stage{position:relative;overflow:hidden;min-width:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+canvas.pick{cursor:pointer}
+#intro{position:absolute;left:28px;top:26px;max-width:350px;pointer-events:none;transition:opacity .5s}
+#intro p{color:var(--soft);margin-top:12px}
+#stage.city #intro{opacity:0}
+#where{position:absolute;left:28px;top:26px;opacity:0;pointer-events:none;transition:opacity .5s}
+#stage.city #where{opacity:1}
+#stage.city #where button{pointer-events:auto}
+#where h1{margin-top:14px}
+#where p{color:var(--soft);margin-top:6px}
+.ghost{background:rgba(20,28,56,.85);border:1px solid var(--line);border-radius:6px;padding:7px 13px}
+.ghost:hover{border-color:var(--soft)}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#151a33;border-radius:6px;padding:7px 11px;font-size:13.5px;line-height:1.35;max-width:250px;opacity:0;transition:opacity .12s;z-index:3}
+#tip b{display:block}
+#credit{position:absolute;left:28px;bottom:14px;color:var(--soft);font-size:12.5px}
+#credit a{color:inherit}
+#panel{background:var(--panel);overflow-y:auto;padding:26px 24px 34px;scrollbar-color:var(--line) transparent}
+#panel>section{display:none}
+#panel.nation #nation,#panel.town #town{display:block}
+.note{color:var(--soft);font-size:13.5px;margin-top:6px}
+.dial{display:grid;grid-template-columns:128px 1fr 30px;align-items:center;gap:12px;height:34px}
+.dial output{text-align:right;font-variant-numeric:tabular-nums}
+.dial label{display:flex;align-items:center;gap:9px}
+.dial i{width:9px;height:9px;border-radius:50%;background:var(--lamp);flex:none}
+input[type=range]{accent-color:var(--lamp);width:100%;min-width:0;height:22px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.text{background:none;border:0;padding:4px 0;color:var(--road);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;flex:none}
+#board{position:relative;margin-top:14px}
+.rank{position:absolute;left:0;right:0;height:38px;background:none;border:0;padding:0;text-align:left;transition:transform .55s cubic-bezier(.2,.8,.2,1);display:grid;grid-template-columns:24px 1fr auto;column-gap:8px;align-content:center}
+.rank span:first-child{color:var(--soft);font-variant-numeric:tabular-nums}
+.rank em{font-style:normal;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.rank em b{color:var(--road);font-weight:600;margin-right:7px}
+.rank u{grid-column:2/4;height:4px;border-radius:2px;background:var(--lamp);transform-origin:left;transition:transform .55s cubic-bezier(.2,.8,.2,1);margin-top:2px}
+.rank:hover span:nth-child(2){text-decoration:underline;text-underline-offset:3px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.answer{font-family:var(--head);font-size:24px;line-height:1.25;margin:14px 0 4px;text-wrap:pretty}
+.answer b{color:var(--lamp);font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;min-height:40px}
+.ctl input[type=number]{background:var(--night);border:1px solid var(--line);border-radius:5px;padding:6px 9px;width:100%;text-align:right}
+.ctl.wide{grid-template-columns:108px 1fr 34px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+#drive{width:100%;margin:12px 0 0;background:var(--lamp);color:#1c1503;border:0;border-radius:7px;padding:12px;font-weight:650}
+#drive:hover{background:#ffd27c}
+#zones{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#zones button{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:13.5px}
+#zones button:hover{border-color:var(--soft)}
+#zones button[aria-pressed=true]{background:var(--road);border-color:var(--road);color:#062621}
+#places{list-style:none;margin:14px 0 0;padding:0}
+#places li{padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+#places a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--soft)}
+#places small{display:block;color:var(--soft);font-size:13px}
+details summary{cursor:pointer;font-family:var(--head);font-size:18px}
+details p,details ul{margin:10px 0 0;color:var(--soft)}
+details ul{padding-left:18px}
+.rivals{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:13.5px;width:100%}
+td,th{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}
+th{color:var(--soft)}
+@media (max-width:860px){
+  html,body{height:auto}
+  body{display:block;overflow:auto}
+  #stage{height:64svh;min-height:430px}
+  #intro,#where{left:18px;top:16px;right:18px}
+  #intro{max-width:235px}
+  #intro p{font-size:14px;margin-top:7px;max-width:200px}
+  #credit{left:18px;bottom:8px}
+  #panel{overflow:visible;padding:22px 18px 40px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="map" role="img" aria-label="Map of India where each light is a clinic or hospital. The same cities are listed beside the map."></canvas>
+  <div id="intro">
+    <h1>Where the clinics light up</h1>
+    <p>Each light is one of <span id="count"></span> places that could use a physiotherapy monitor. Pick a city to plan a sales trip.</p>
+  </div>
+  <div id="where">
+    <button class="ghost" id="back" type="button">Back to India</button>
+    <h1 id="cityname"></h1>
+    <p id="citynote"></p>
+  </div>
+  <div id="tip"></div>
+  <div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
+</main>
+<aside id="panel" class="nation">
+  <section id="nation">
+    <h2>Who matters most to you?</h2>
+    <p class="note">Set how well each type fits the device. Lights dim and cities re-rank as you move a slider.</p>
+    <div id="dials" style="margin-top:12px"></div>
+    <hr>
+    <div class="top"><h2>Best cities to sell in</h2><button class="text" id="reset" type="button">Reset sliders</button></div>
+    <p class="note">Bar: total fit. Number: places found.</p>
+    <div id="board"></div>
+    <hr>
+    <details>
+      <summary>Rival devices</summary>
+      <div class="rivals"><table><thead><tr><th>Device</th><th>Joint movement</th><th>Reported price</th></tr></thead><tbody id="rivals"></tbody></table></div>
+      <p>Rows marked * come from a search listing, because the product page could not be read.</p>
+    </details>
+    <hr>
+    <details>
+      <summary>How far to trust this</summary>
+      <ul>
+        <li>Counts are a minimum. Volunteers make the map, and they cover some cities better than others.</li>
+        <li>Indore looks bright partly because it is mapped more fully than Mumbai.</li>
+        <li>Types are sorted from names and map tags. Nobody has been called.</li>
+        <li>The fit scores are a judgement, which is why you can change them.</li>
+      </ul>
+    </details>
+  </section>
+  <section id="town">
+    <h2>Plan the trip</h2>
+    <p class="answer" id="answer" aria-live="polite"></p>
+    <p class="note" id="answer2"></p>
+    <button id="drive" type="button">Drive the route</button>
+    <div style="margin-top:16px">
+      <div class="ctl wide"><label for="days">Days</label><input type="range" id="days" min="1" max="30" value="5"><output id="daysout"></output></div>
+      <div class="ctl wide"><label for="perday">Visits a day</label><input type="range" id="perday" min="1" max="15" value="6"><output id="perdayout"></output></div>
+      <div class="ctl"><label for="cost">Cost per day, rupees</label><input type="number" id="cost" min="0" step="500" value="5000"></div>
+      <div class="ctl"><label for="price">Device price, rupees</label><input type="number" id="price" min="1" step="1000" value="59000"></div>
+      <div class="ctl"><label for="margin">Profit margin, %</label><input type="number" id="margin" min="1" max="100" value="40"></div>
+    </div>
+    <p class="note">The price comes from a press report. The other numbers are examples to replace.</p>
+    <hr>
+    <h2>Zones to visit</h2>
+    <p class="note" id="zonenote"></p>
+    <div id="zones"></div>
+    <ul id="places"></ul>
+  </section>
+</aside>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const SQ = Math.cos(22 * Math.PI / 180), KM = 1 / 111.2;
+
+const P = D.prospects.map(a => ({y: -a[0], x: a[1] * SQ, lat: a[0], lon: a[1], s: a[2], m: a[3], z: a[4], name: a[5], area: D.areas[a[6]], id: a[7], on: 1}));
+const M = D.markets.map((a, i) => ({i, name: a[0], state: a[1], mapped: a[2], ranked: a[3], n: 0, by: D.segments.map(() => 0), zones: [], pts: []}));
+for (const p of P) { const m = M[p.m]; m.n++; m.by[p.s]++; m.pts.push(p); }
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+for (const m of M) {
+  const groups = new Map();
+  for (const p of m.pts) if (p.z) (groups.get(p.z) || groups.set(p.z, []).get(p.z)).push(p);
+  for (const [z, pts] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const areas = {}; pts.forEach(p => areas[p.area] = (areas[p.area] || 0) + 1);
+    m.zones.push({z, pts, x: mean(pts.map(p => p.x)), y: mean(pts.map(p => p.y)), area: Object.entries(areas).sort((a, b) => b[1] - a[1])[0][0]});
+  }
+  const sorted = k => m.pts.map(p => p[k]).sort((a, b) => a - b), mid = a => a[a.length >> 1];
+  m.x = mid(sorted('x')); m.y = mid(sorted('y'));
+}
+const ranked = M.filter(m => m.ranked);
+let W = [...D.weights], town = null, zone = 0, trip = null, hover = null;
+
+/* ---------- map ---------- */
+const cv = $('map'), g = cv.getContext('2d');
+let w = 0, h = 0, dpr = 1, view = {x: 0, y: 0, k: 1}, flight = null;
+const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+{ const c = glow.getContext('2d'), r = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,246,222,1)'); r.addColorStop(.14, 'rgba(255,205,105,.95)'); r.addColorStop(.34, 'rgba(255,170,50,.28)'); r.addColorStop(1, 'rgba(255,150,30,0)');
+  c.fillStyle = r; c.fillRect(0, 0, 64, 64); }
+const R0 = Math.min(...D.density.map(d => d[0])), R1 = Math.max(...D.density.map(d => d[0]));
+const C0 = Math.min(...D.density.map(d => d[1])), C1 = Math.max(...D.density.map(d => d[1]));
+const land = document.createElement('canvas'); land.width = C1 - C0 + 1; land.height = R1 - R0 + 1;
+{ const c = land.getContext('2d');
+  for (const [r, col, n] of D.density) { c.fillStyle = `rgba(112,132,205,${Math.min(.75, .2 + .13 * Math.log2(n))})`; c.fillRect(col - C0, R1 - r, 1, 1); } }
+
+const sx = x => (x - view.x) * view.k + w / 2, sy = y => (y - view.y) * view.k + h / 2;
+function frame(x0, x1, y0, y1, pad) {
+  const left = pad.l || 0, right = pad.r || 0, top = pad.t || 0, bottom = pad.b || 0;
+  const k = Math.min((w - left - right) / (x1 - x0), (h - top - bottom) / (y1 - y0));
+  return {k, x: (x0 + x1) / 2 - (left - right) / 2 / k, y: (y0 + y1) / 2 - (top - bottom) / 2 / k};
+}
+const small = () => w < 700;
+const home = () => frame(68.2 * SQ, 97.2 * SQ, -35.8, -8, small() ? {l: 8, r: 8, t: 128, b: 26} : {l: Math.min(300, w * .29), r: 16, t: 22, b: 30});
+function townView(m) {
+  const pts = m.zones.length ? m.zones.flatMap(z => z.pts) : m.pts, r = 3 * KM;
+  return frame(Math.min(...pts.map(p => p.x)) - r, Math.max(...pts.map(p => p.x)) + r, Math.min(...pts.map(p => p.y)) - r, Math.max(...pts.map(p => p.y)) + r,
+    small() ? {l: 14, r: 14, t: 150, b: 40} : {l: 60, r: 40, t: 170, b: 60});
+}
+function fly(to, ms = 1100) {
+  if (calm) { view = to; flight = null; return draw(); }
+  flight = {from: {...view}, to, t0: performance.now(), ms}; kick();
+}
+let raf = 0;
+const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+function tick(t) {
+  raf = 0; let again = false;
+  if (flight) {
+    const q = Math.min(1, (t - flight.t0) / flight.ms), e = q < .5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2, a = flight.from, b = flight.to;
+    view.k = a.k * (b.k / a.k) ** e;
+    /* Pan in step with the zoom, so the target stays in sight. */
+    const s = Math.abs(b.k - a.k) < 1e-6 ? e : (1 / a.k - 1 / view.k) / (1 / a.k - 1 / b.k);
+    view.x = a.x + (b.x - a.x) * s; view.y = a.y + (b.y - a.y) * s;
+    if (q < 1) again = true; else flight = null;
+  }
+  for (const p of P) { const d = W[p.s] - p.on; if (Math.abs(d) > .01) { p.on += d * (calm ? 1 : .16); again = true; } else p.on = W[p.s]; }
+  if (trip && trip.run) { trip.at = Math.min(trip.len, (t - trip.t0) / trip.ms * trip.len); if (trip.at < trip.len) again = true; else { trip.run = false; $('drive').textContent = 'Drive it again'; } tell(); }
+  draw(); if (again) kick();
+}
+function halo(text, x, y) { g.strokeStyle = 'rgba(12,18,40,.9)'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeText(text, x, y); g.fillText(text, x, y); }
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const base = home().k, zoom = view.k / base, far = Math.max(0, Math.min(1, 1.5 - zoom / 6));
+  g.globalAlpha = .22 + .78 * far; g.imageSmoothingEnabled = zoom > 3;
+  g.drawImage(land, sx((C0 - .5) / 10 * SQ), sy(-(R1 + .5) / 10), land.width / 10 * SQ * view.k, land.height / 10 * view.k);
+  g.globalAlpha = 1; g.imageSmoothingEnabled = true;
+  if (town) for (const z of town.zones) {
+    g.beginPath(); g.arc(sx(z.x), sy(z.y), D.radius * KM * view.k, 0, 7);
+    g.fillStyle = z.z === zone ? 'rgba(116,224,208,.16)' : 'rgba(116,224,208,.045)'; g.fill();
+    g.strokeStyle = z.z === zone ? '#74e0d0' : 'rgba(116,224,208,.45)'; g.lineWidth = z.z === zone ? 2 : 1; g.stroke();
+  }
+  const grow = Math.min(2.1, 1 + Math.log2(Math.max(1, zoom)) * .2);
+  g.globalCompositeOperation = 'lighter';
+  for (const p of P) {
+    if (p.on < .02) continue;
+    const x = sx(p.x), y = sy(p.y); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
+    const mine = !town || p.m === town.i, r = (2.6 + 5.4 * p.on) * grow * (mine ? 1 : .6);
+    g.globalAlpha = (.25 + .75 * p.on) * (mine ? (town && !p.z ? .5 : 1) : .25) * (town ? 1 : .8);
+    g.drawImage(glow, x - r, y - r, 2 * r, 2 * r);
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  if (trip) { g.globalAlpha = zone ? .35 : 1; drive(); g.globalAlpha = 1; }
+  g.textBaseline = 'middle';
+  if (town) {
+    g.font = '600 13px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center'; g.fillStyle = '#f0f1fb';
+    for (const z of town.zones) halo(z.z + (z.z === zone || view.k * KM > 22 ? '  ' + z.area : ''), sx(z.x), sy(z.y) - D.radius * KM * view.k - 10);
+    const km = [1, 2, 5, 10, 20, 50].find(v => v * KM * view.k > 60) || 50, len = km * KM * view.k, x = w - len - 24, y = h - (small() ? 48 : 24);
+    g.strokeStyle = '#aab2d3'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke();
+    g.fillStyle = '#aab2d3'; g.font = '12.5px ' + getComputedStyle(document.body).fontFamily; g.fillText(km + ' km', x + len / 2, y - 11);
+  } else {
+    g.font = '600 13px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'left'; g.fillStyle = '#f0f1fb';
+    const used = [];
+    for (const m of order().slice(0, small() ? 8 : 14)) {
+      /* Label to the right of the city, or to the left when that space is taken. */
+      const y = sy(m.y), wide = g.measureText(m.name).width;
+      const at = [sx(m.x) + 11, sx(m.x) - 11 - wide].find(x => x > 4 && x + wide < w - 4 && !used.some(b => b[0] < x + wide + 4 && b[2] > x - 4 && b[1] < y + 9 && b[3] > y - 9));
+      if (at == null) continue;
+      used.push([at - 4, y - 9, at + wide + 4, y + 9]); halo(m.name, at, y);
+    }
+  }
+  if (hover) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(sx(hover.x), sy(hover.y), 10, 0, 7); g.stroke(); }
+}
+function drive() {
+  let left = trip.at; g.strokeStyle = '#74e0d0'; g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+  let x = trip.stops[0].x, y = trip.stops[0].y; g.moveTo(sx(x), sy(y));
+  for (let i = 1; i < trip.stops.length && left > 0; i++) {
+    const a = trip.stops[i - 1], b = trip.stops[i], d = trip.legs[i - 1], q = d ? Math.min(1, left / d) : 1;
+    x = a.x + (b.x - a.x) * q; y = a.y + (b.y - a.y) * q; g.lineTo(sx(x), sy(y)); left -= d;
+  }
+  g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sx(x), sy(y), 6, 0, 7); g.fill();
+  g.strokeStyle = '#74e0d0'; g.lineWidth = 3; g.stroke();
+}
+function size() {
+  const b = $('stage').getBoundingClientRect(); w = b.width; h = b.height; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = w * dpr; cv.height = h * dpr; view = town ? townView(town) : home(); flight = null; draw();
+}
+
+/* ---------- picking and moving ---------- */
+function nearest(x, y, reach) {
+  let best = null, bd = reach * reach;
+  for (const p of P) { if (p.on < .02 || (town && p.m !== town.i)) continue; const d = (sx(p.x) - x) ** 2 + (sy(p.y) - y) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+const spot = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+let drag = null;
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') cv.setPointerCapture(e.pointerId); drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, mouse: e.pointerType === 'mouse'}; });
+cv.addEventListener('pointermove', e => {
+  if (drag && drag.mouse) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 4) drag.moved = true;
+    if (drag.moved) { flight = null; view.x = drag.vx - dx / view.k; view.y = drag.vy - dy / view.k; hover = null; $('tip').style.opacity = 0; return draw(); }
+  }
+  const [x, y] = spot(e), p = nearest(x, y, 16); cv.classList.toggle('pick', !!p);
+  if (p !== hover) { hover = p; draw(); }
+  const tip = $('tip'); if (!p) return void (tip.style.opacity = 0);
+  tip.replaceChildren(el('b', p.name), D.segments[p.s] + ', ' + (p.area || M[p.m].name));
+  tip.style.opacity = 1; tip.style.left = Math.min(x + 16, w - 262) + 'px'; tip.style.top = Math.max(8, Math.min(y + 14, h - 80)) + 'px';
+});
+cv.addEventListener('pointerleave', () => { hover = null; $('tip').style.opacity = 0; draw(); });
+cv.addEventListener('pointercancel', () => { drag = null; });
+cv.addEventListener('pointerup', e => {
+  const moved = drag && drag.moved; drag = null; if (moved) return;
+  const [x, y] = spot(e);
+  if (!town) {
+    let best = null, bd = 34 ** 2;
+    for (const m of ranked) { const d = (sx(m.x) - x) ** 2 + (sy(m.y) - y) ** 2; if (d < bd) { bd = d; best = m; } }
+    if (best) open(best);
+  } else {
+    const z = town.zones.find(z => Math.hypot(sx(z.x) - x, sy(z.y) - y) < D.radius * KM * view.k); if (z) pickZone(z.z);
+  }
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); flight = null; const [x, y] = spot(e), f = Math.exp(-e.deltaY * .0015), k = Math.max(home().k * .8, Math.min(9000, view.k * f));
+  view.x += (x - w / 2) * (1 / view.k - 1 / k); view.y += (y - h / 2) * (1 / view.k - 1 / k); view.k = k; draw();
+}, {passive: false});
+
+/* ---------- ranking ---------- */
+const fit = m => m.by.reduce((s, n, i) => s + n * W[i], 0);
+const order = () => [...ranked].sort((a, b) => fit(b) - fit(a) || (a.name < b.name ? -1 : 1));
+const start = new Map(order().map((m, i) => [m, i]));
+const rows = new Map(), ROW = 44, SHOW = 12;
+function board() {
+  const list = order(), top = Math.max(.001, fit(list[0])); $('board').style.height = SHOW * ROW + 'px';
+  list.forEach((m, i) => {
+    let r = rows.get(m);
+    if (!r) { r = el('button', null, 'rank'); r.type = 'button'; r.append(el('span'), el('span', m.name), el('em'), el('u')); r.onclick = () => open(m); rows.set(m, r); $('board').append(r); }
+    const step = start.get(m) - i;
+    r.children[0].textContent = i + 1; r.children[2].replaceChildren(el('b', step ? (step > 0 ? 'up ' : 'down ') + Math.abs(step) : ''), String(m.n));
+    r.children[3].style.transform = `scaleX(${fit(m) / top})`; r.style.transform = `translateY(${Math.min(i, SHOW) * ROW}px)`;
+    r.style.visibility = i < SHOW ? 'visible' : 'hidden';
+  });
+}
+D.segments.forEach((s, i) => {
+  const d = el('div', null, 'dial'), label = el('label'), dot = el('i'), input = el('input'), out = el('output');
+  label.append(dot, s[0].toUpperCase() + s.slice(1)); label.htmlFor = input.id = 'dial' + i;
+  Object.assign(input, {type: 'range', min: 0, max: 1, step: .1});
+  d.paint = () => { input.value = W[i]; out.textContent = W[i].toFixed(1); dot.style.opacity = .15 + .85 * W[i]; dot.style.boxShadow = `0 0 ${W[i] * 12}px #ffc24b`; };
+  input.oninput = () => { W[i] = +input.value; d.paint(); board(); kick(); };
+  d.append(label, input, out); d.paint(); $('dials').append(d);
+});
+$('reset').onclick = () => { W = [...D.weights]; [...$('dials').children].forEach(d => d.paint()); board(); kick(); };
+
+/* ---------- city ---------- */
+function open(m) {
+  town = m; zone = 0; hover = null; $('tip').style.opacity = 0;
+  $('stage').classList.add('city'); $('panel').className = 'town'; $('panel').scrollTop = 0;
+  $('cityname').textContent = m.name;
+  $('citynote').textContent = `${m.n} possible customers, ${m.by[0]} of them physiotherapy clinics`;
+  const inside = m.zones.reduce((s, z) => s + z.pts.length, 0);
+  $('zonenote').textContent = m.zones.length ? `${inside} of ${m.n} sit in ${m.zones.length} zones about ${D.radius} km around. Pick one to see who is there.` : 'Prospects here are too spread out to group.';
+  $('zones').replaceChildren(...m.zones.map(z => { const b = el('button', `${z.z}. ${z.area} (${z.pts.length})`); b.type = 'button'; b.onclick = () => pickZone(z.z); b.dataset.z = z.z; b.setAttribute('aria-pressed', false); return b; }));
+  $('places').replaceChildren(); $('days').max = Math.max(2, Math.min(40, Math.ceil(inside / +$('perday').value))); plan(); fly(townView(m), 1500);
+  if (innerWidth <= 860) scrollTo({top: 0, behavior: calm ? 'auto' : 'smooth'});
+}
+function pickZone(n) {
+  zone = zone === n ? 0 : n; [...$('zones').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === zone));
+  const z = town.zones.find(z => z.z === zone);
+  $('places').replaceChildren(...(z ? [...z.pts].sort((a, b) => W[b.s] - W[a.s] || (a.name < b.name ? -1 : 1)).map(p => {
+    const li = el('li'), a = el('a', p.name); a.href = 'https://www.openstreetmap.org/' + p.id; a.target = '_blank'; a.rel = 'noopener'; li.append(a, el('small', D.segments[p.s])); return li; }) : []));
+  if (z) { const r = D.radius * KM * 2.4; fly(frame(z.x - r, z.x + r, z.y - r, z.y + r, small() ? {t: 120, b: 30} : {t: 90, b: 40})); } else fly(townView(town));
+}
+$('back').onclick = () => { town = null; zone = 0; trip = null; hover = null; $('stage').classList.remove('city'); $('panel').className = 'nation'; fly(home(), 1300); };
+
+/* From every possible start, always drive to the nearest stop, then undo crossings. Keep the shortest result. */
+function shortest(zones, gap) {
+  let best = null, least = Infinity;
+  for (const first of zones) {
+    const rest = zones.filter(z => z !== first), path = [first];
+    while (rest.length) { const last = path[path.length - 1]; rest.sort((a, b) => gap(last, a) - gap(last, b)); path.push(rest.shift()); }
+    for (let better = true; better;) {
+      better = false;
+      for (let i = 0; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++) {
+        const before = (i ? gap(path[i - 1], path[i]) : 0) + (j + 1 < path.length ? gap(path[j], path[j + 1]) : 0);
+        const after = (i ? gap(path[i - 1], path[j]) : 0) + (j + 1 < path.length ? gap(path[i], path[j + 1]) : 0);
+        if (after < before - 1e-9) { path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); better = true; }
+      }
+    }
+    const len = path.slice(1).reduce((s, z, i) => s + gap(path[i], z), 0);
+    if (len < least) { least = len; best = path; }
+  }
+  return best;
+}
+/* Best zones first until the days run out, then the shortest order found to drive between them. */
+function plan() {
+  const per = +$('perday').value; let room = +$('days').value * per;
+  $('daysout').textContent = $('days').value; $('perdayout').textContent = per;
+  const value = z => z.pts.reduce((s, p) => s + W[p.s], 0), chosen = [];
+  for (const z of [...town.zones].sort((a, b) => value(b) - value(a))) { if (!room) break; const n = Math.min(room, z.pts.length); chosen.push({x: z.x, y: z.y, n}); room -= n; }
+  $('drive').disabled = !chosen.length; $('drive').textContent = 'Drive the route';
+  if (!chosen.length) { trip = null; $('answer').textContent = 'No zone here is worth a planned trip.'; $('answer2').textContent = ''; return draw(); }
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) / KM, stops = shortest(chosen, gap);
+  const legs = stops.slice(1).map((s, i) => gap(stops[i], s)), len = legs.reduce((a, b) => a + b, 0);
+  trip = {stops, legs, len, at: len, run: false, visits: stops.reduce((s, z) => s + z.n, 0)}; tell(); draw();
+}
+function tell() {
+  const days = Math.ceil(trip.visits / +$('perday').value), cost = days * +$('cost').value, profit = +$('price').value * +$('margin').value / 100;
+  const need = profit > 0 ? cost / profit : NaN;
+  let done = trip.visits;
+  if (trip.run) { let left = trip.at; done = trip.stops[0].n; for (let i = 0; i < trip.legs.length && left >= trip.legs[i]; i++) { left -= trip.legs[i]; done += trip.stops[i + 1].n; } }
+  $('answer').replaceChildren(el('b', done), ' visits. You need ', el('b', isFinite(need) ? need.toFixed(1) : '?'), ' sales to pay for the trip.');
+  $('answer2').textContent = `${days} ${days === 1 ? 'day' : 'days'}, Rs ${fmt(cost)}. That is ${isFinite(need) ? (100 * need / trip.visits).toFixed(1) + '%' : 'an unknown share'} of visits ending in a sale. ${trip.stops.length} ${trip.stops.length === 1 ? 'zone' : 'zones'}, ${Math.round(trip.len)} km between them in a straight line.`;
+}
+$('drive').onclick = () => {
+  if (!trip) return; if (zone) pickZone(zone); if (calm || trip.stops.length < 2) { trip.at = trip.len; return draw(); }
+  if (innerWidth <= 860) scrollTo({top: 0, behavior: 'smooth'});
+  trip.at = 0; trip.run = true; trip.ms = 900 + 650 * trip.stops.length; trip.t0 = performance.now() + 250; $('drive').textContent = 'Driving'; kick();
+};
+for (const id of ['days', 'perday', 'cost', 'price', 'margin']) $(id).oninput = () => {
+  if (id === 'perday') $('days').max = Math.max(2, Math.min(40, Math.ceil(town.zones.reduce((s, z) => s + z.pts.length, 0) / +$('perday').value))); plan(); };
+
+for (const [name, maker, joint, price, cur, how] of D.rivals) {
+  const tr = el('tr'), td = el('td', name + (how === 'page read' ? '' : ' *')); td.append(el('br'), el('small', maker)); td.lastChild.style.color = 'var(--soft)';
+  tr.append(td, el('td', joint), el('td', (cur ? (cur === 'INR' ? 'Rs ' : 'US$ ') : '') + price)); $('rivals').append(tr);
+}
+$('count').textContent = fmt(P.length);
+P.forEach(p => { p.on = calm ? W[p.s] : 0; });   /* the lights come on when the page opens */
+board(); new ResizeObserver(size).observe($('stage')); size(); kick();
+</script>
+</body>
+</html>
