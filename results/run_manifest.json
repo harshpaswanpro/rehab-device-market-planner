@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "run_at": "2026-12-22T08:04:35+00:00",
+  "inputs": {
+    "prospects": "0feba46a491b7bc2aedc371f9417544f832567cad422d61be430dd29e8023af9",
+    "districts": "e241ed04cddd4144ec541c69ddecc88256c517a277111c6e8db5bd7ff3ece077",
+    "competitors": "6f713c0cfc5ae18f1b37e85837e8223ed20eb932952737dd6d44bb72b51f2e2b"
+  },
+  "prospects": 4159,
+  "zones": 226
+}

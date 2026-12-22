@@ -1,0 +1,8 @@
+name,status,rows,detail
+enough prospects,pass,0,"4,305 rows read"
+unique ids,pass,0,one row per map object
+known segments,pass,0,every row has a segment from config.yml
+inside India,pass,0,coordinates within the country's bounding box
+has a district,warn,49,dropped: they cannot be placed in a market
+has a name,warn,13,dropped: nobody can be contacted without a name
+listed once,warn,84,"dropped: same place mapped twice, first listing kept"
