@@ -4,9 +4,11 @@ Which Indian cities should a physiotherapy device company sell to first, and whi
 
 This project answers both with real map data. It sorts 136,004 health facilities, keeps the 4,159 that could use a muscle and joint monitoring device, ranks the cities and groups nearby clinics into visit zones.
 
-![The interactive map: cities re-rank, the view flies to Hyderabad and a sales route is drawn](assets/map.gif)
+### [▶ Try it live](https://harshpaswanpro.github.io/rehab-device-market-planner/)
 
-**Try it:** download the project and open [`docs/index.html`](docs/index.html). It needs no installation or internet.
+[![The interactive map: cities re-rank, the view flies to Hyderabad and a sales route is drawn](assets/map.gif)](https://harshpaswanpro.github.io/rehab-device-market-planner/)
+
+The page is one file, [`docs/index.html`](docs/index.html), so it also works offline.
 
 - **A night map of India** where each of the 4,159 lights is a real clinic or hospital.
 - **Move a slider** to say which customers matter most. Lights dim and cities re-rank at once.
