@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rehabmarket"
+version = "1.0.0"
+description = "Rank Indian cities and plan visits for a physiotherapy device: data checks, Excel planner and dashboard"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1",
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.50", "altair>=5.4"]
+dev = ["pytest>=8.0", "ruff>=0.8"]
+
+[project.scripts]
+rehabmarket = "rehabmarket.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rehabmarket = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

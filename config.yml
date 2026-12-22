@@ -1,0 +1,47 @@
+paths:
+  prospects: data/prospects_raw.csv
+  districts: data/district_facilities.csv
+  competitors: data/competitors.csv
+  density: data/density.csv
+  output: results
+  site: docs/index.html
+
+# How well each segment fits the device, from 0 to 1. These are judgement calls, not measurements.
+# `rehabmarket run` also tests how much the ranking moves when they change.
+weights:
+  physiotherapy: 1.0
+  rehabilitation: 0.9
+  orthopaedic: 0.7
+  neurology: 0.5
+  multispeciality: 0.4
+
+zones:
+  radius_km: 2.0          # everything in a zone is within this distance of its centre
+  min_prospects: 5        # smaller groups are not worth a planned field day
+
+ranking:
+  min_prospects: 25       # a market needs this many prospects to be ranked
+  top_n: 10
+  weight_draws: 2000      # random weight sets used to test the ranking
+  weight_spread: 0.3      # each weight moves up or down by at most this much
+  seed: 7
+
+quality:
+  duplicate_metres: 300
+  duplicate_similarity: 0.85
+  max_missing_district: 0.05
+  min_prospects: 1000
+
+# Districts that belong to one city are sold to as one market.
+markets:
+  Bengaluru: [[Karnātaka, Bangalore], [Karnātaka, Bangalore Rural]]
+  Chennai: [[Tamil Nādu, Chennai], [Tamil Nādu, Kancheepuram], [Tamil Nādu, Thiruvallur]]
+  Delhi NCR: [[Delhi, "*"], [Haryāna, Gurgaon], [Haryāna, Faridabad], [Uttar Pradesh, Gautam Buddha Nagar], [Uttar Pradesh, Ghaziabad]]
+  Hyderabad: [[Telangāna, Hydrabad], [Telangāna, Rangareddy], [Telangāna, Medchal], [Telangāna, Sangareddy]]
+  Kolkata: [[West Bengal, Kolkata], [West Bengal, Haora], [West Bengal, North Twenty Four Parganas], [West Bengal, South Twenty Four Parganas]]
+  Mumbai: [[Mahārāshtra, Mumbai], [Mahārāshtra, Mumbai Suburban], [Mahārāshtra, Thane]]
+  Ahmedabad: [[Gujarāt, Ahmadabad], [Gujarāt, Gandhinagar]]
+  Vijayawada: [[Andhra Pradesh, Krishna]]
+  Guwahati: [[Assam, Kamrup Metropolitan]]
+  Mohali: [[Punjab, Sahibzada Ajit Singh Nagar]]
+  Kochi: [[Kerala, Ernakulam]]
