@@ -6,11 +6,15 @@ Which Indian cities should a physiotherapy device company sell to first, and whi
 
 This project answers both with real map data. It sorts 136,004 health facilities, keeps the 4,159 that could use a muscle and joint monitoring device, ranks the cities and groups nearby clinics into visit zones.
 
-### [▶ Try it live](https://harshpaswanpro.github.io/rehab-device-market-planner/)
+### [▶ Choose the cities](https://harshpaswanpro.github.io/rehab-device-market-planner/) · [Open the full map](https://harshpaswanpro.github.io/rehab-device-market-planner/tool/)
 
-[![The interactive map: cities re-rank, the view flies to Hyderabad and a sales route is drawn](assets/map.gif)](https://harshpaswanpro.github.io/rehab-device-market-planner/)
+[![India at night through the window of a space station](assets/orbit.jpg)](https://harshpaswanpro.github.io/rehab-device-market-planner/)
 
-The page is one file, [`docs/index.html`](docs/index.html), so it also works offline.
+Look down from a space station. Each bright light is a real clinic, and you choose where to sell first. The numbers come from the full tool behind it:
+
+[![The interactive map: cities re-rank, the view flies to Hyderabad and a sales route is drawn](assets/map.gif)](https://harshpaswanpro.github.io/rehab-device-market-planner/tool/)
+
+The full tool is one file, [`docs/tool/index.html`](docs/tool/index.html), so it also works offline.
 
 - **A night map of India** where each of the 4,159 lights is a real clinic or hospital.
 - **Move a slider** to say which customers matter most. Lights dim and cities re-rank at once.
@@ -49,7 +53,7 @@ I read the Pheezee and Noraxon pages in full. The other three rows come from sea
 
 ## What you get
 
-- **Interactive map:** [docs/index.html](docs/index.html), described above. Its route is drawn in straight lines, not along roads.
+- **Interactive map:** [docs/tool/index.html](docs/tool/index.html), described above. Its route is drawn in straight lines, not along roads.
 - **Streamlit dashboard:** rank cities, move the fit scores, open a zone on the map and download its prospect list.
 - **Excel planner:** `results/market_planner.xlsx`. Change a fit score and the cities re-rank. The trip planner sheet works out how many sales a field trip needs to pay for itself. Its yellow cells are examples to replace.
 - **Report:** [results/report.md](results/report.md), rewritten on every run.
@@ -91,3 +95,7 @@ Facilities: © OpenStreetMap contributors, through the [Humanitarian Data Exchan
 The code is under the MIT License. This is an independent project and is not connected with any company named here.
 
 **[See all my projects](https://harshpaswanpro.github.io/)** in one room.
+
+## The 3D place
+
+The entrance page is written with three.js. Its code is in `web/`. Build it with `npm install && npm run build`.
