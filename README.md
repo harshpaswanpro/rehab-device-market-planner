@@ -1,5 +1,7 @@
 # Rehab Device Market and Prospect Planner
 
+> **Which cities should a medical device firm visit first?** 4,159 real clinics on a night map, sorted into day trips.
+
 Which Indian cities should a physiotherapy device company sell to first, and which clinics should its sales team visit together?
 
 This project answers both with real map data. It sorts 136,004 health facilities, keeps the 4,159 that could use a muscle and joint monitoring device, ranks the cities and groups nearby clinics into visit zones.
@@ -87,3 +89,5 @@ Settings are in [config.yml](config.yml). There are 35 automated tests, includin
 Facilities: © OpenStreetMap contributors, through the [Humanitarian Data Exchange](https://data.humdata.org/dataset/hotosm_ind_health_facilities), snapshot of 9 October 2026, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `data/` and `results/` built from it carry the same licence. Details are in [data/README.md](data/README.md).
 
 The code is under the MIT License. This is an independent project and is not connected with any company named here.
+
+**[See all my projects](https://harshpaswanpro.github.io/)** in one room.
